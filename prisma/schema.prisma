@@ -2,7 +2,11 @@
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // "native" for local dev; "rhel-openssl-3.0.x" is Vercel's serverless
+  // runtime — required when the client is generated in CI and deployed
+  // with `vercel deploy --prebuilt` (e.g. from GitHub Actions).
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
