@@ -71,8 +71,20 @@ jobs:
       - name: Pull Vercel environment
         run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
+      # `vercel build` reinstalls deps, which downloads Prisma engine binaries.
+      # That download occasionally fails with a transient ECONNRESET, so retry.
       - name: Build project artifacts
-        run: vercel build --prod --token="$VERCEL_TOKEN"
+        run: |
+          for attempt in 1 2 3; do
+            echo "vercel build — attempt $attempt"
+            if vercel build --prod --token="$VERCEL_TOKEN"; then
+              exit 0
+            fi
+            echo "Build failed (likely a transient network error); retrying in 20s…"
+            sleep 20
+          done
+          echo "vercel build failed after 3 attempts"
+          exit 1
 
       - name: Deploy to Vercel
         run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
