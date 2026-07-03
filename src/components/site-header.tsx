@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Briefcase } from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
+import { CommandMenu } from "@/components/command-menu";
 import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
@@ -18,9 +19,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="flex items-center gap-1 sm:gap-2">
-          <Button variant="ghost" size="sm" render={<Link href="/" />}>
-            Browse jobs
-          </Button>
+          <CommandMenu />
           <Button
             size="sm"
             className="hidden sm:inline-flex"

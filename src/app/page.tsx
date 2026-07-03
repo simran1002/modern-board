@@ -2,9 +2,8 @@ import { Suspense } from "react";
 import type { JobType, ExperienceLevel } from "@prisma/client";
 
 import { getJobs, getStats } from "@/lib/jobs";
-import { JobCard } from "@/components/job-card";
 import { JobFilters } from "@/components/job-filters";
-import { SearchX } from "lucide-react";
+import { JobResults } from "@/components/job-results";
 
 type SearchParams = Promise<{
   q?: string;
@@ -57,31 +56,14 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* Filters */}
+      {/* Filters + personalized results */}
       <Suspense fallback={<div className="h-16" />}>
         <JobFilters />
       </Suspense>
 
-      {/* Results */}
-      <div className="mt-4 mb-3 text-sm text-muted-foreground">
-        {jobs.length} {jobs.length === 1 ? "result" : "results"}
-      </div>
-
-      {jobs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-20 text-center">
-          <SearchX className="mb-3 size-10 text-muted-foreground" />
-          <p className="font-medium">No jobs match your filters</p>
-          <p className="text-sm text-muted-foreground">
-            Try clearing some filters or searching for something else.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          {jobs.map((job) => (
-            <JobCard key={job.id} job={job} />
-          ))}
-        </div>
-      )}
+      <Suspense fallback={<div className="mt-6 h-40" />}>
+        <JobResults jobs={jobs} />
+      </Suspense>
     </div>
   );
 }

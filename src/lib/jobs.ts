@@ -45,6 +45,22 @@ export async function getJob(id: string) {
   return prisma.job.findUnique({ where: { id } });
 }
 
+/** Other jobs that share at least one tag with the given job. */
+export async function getSimilarJobs(job: {
+  id: string;
+  tags: string[];
+}, limit = 3) {
+  if (!job.tags.length) return [];
+  return prisma.job.findMany({
+    where: {
+      id: { not: job.id },
+      tags: { hasSome: job.tags },
+    },
+    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
+    take: limit,
+  });
+}
+
 /** Distinct tags across all jobs, for the tag cloud / filters. */
 export async function getAllTags(): Promise<string[]> {
   const jobs = await prisma.job.findMany({ select: { tags: true } });

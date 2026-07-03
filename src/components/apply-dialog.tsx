@@ -4,6 +4,8 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
+import { CheckCircle2 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { usePersonalization } from "@/components/personalization-provider";
 
 export function ApplyDialog({
   jobId,
@@ -29,6 +32,8 @@ export function ApplyDialog({
 }) {
   const [open, setOpen] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  const { isApplied, markApplied, hydrated } = usePersonalization();
+  const applied = hydrated && isApplied(jobId);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -51,6 +56,7 @@ export function ApplyDialog({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
 
+      markApplied(jobId);
       toast.success("Application submitted!", {
         description: `Your application for ${jobTitle} at ${company} was received.`,
       });
@@ -62,6 +68,15 @@ export function ApplyDialog({
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (applied) {
+    return (
+      <Button size="lg" variant="outline" disabled className="w-full gap-2 sm:w-auto">
+        <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+        Applied
+      </Button>
+    );
   }
 
   return (

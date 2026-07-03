@@ -18,6 +18,11 @@ Browse and filter openings, read rich job detail pages, apply in seconds, and po
 | **Job detail pages** | Dedicated route per job (`/jobs/[id]`) with full description, requirements checklist, salary, and metadata. SEO metadata generated per job. |
 | **Apply flow** | Modal application form with client + server validation; submissions are persisted to the database. Toast feedback on success/error. |
 | **Post a job** | A full form to create a new listing (`/post`) that writes to the database and redirects to the new job. |
+| **⌘K command palette** | Press `⌘K` / `Ctrl+K` anywhere to fuzzy-search every job and jump to it, or run quick actions (post a job, view saved, toggle theme). |
+| **Save / bookmark jobs** | Bookmark any job; saved jobs persist in your browser and get their own **Saved** view. |
+| **Skill-match scoring** | Add your skills once and every job shows a live **% match**; sort the board by **Best match**. |
+| **Applied tracking** | After you apply, the job is marked **Applied ✓** across the app and you can't double-apply. |
+| **Similar roles** | Each job detail page suggests related openings that share skills. |
 | **Dark mode** | System-aware light/dark theme with a toggle, powered by `next-themes`. |
 | **Polish** | Loading skeletons, empty states, a custom 404 page, accessible labels, and mobile-first responsive layout. |
 

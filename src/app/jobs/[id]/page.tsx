@@ -12,7 +12,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import { getJob } from "@/lib/jobs";
+import { getJob, getSimilarJobs } from "@/lib/jobs";
 import {
   JOB_TYPE_LABELS,
   LEVEL_LABELS,
@@ -23,6 +23,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ApplyDialog } from "@/components/apply-dialog";
+import { BookmarkButton } from "@/components/bookmark-button";
+import { AppliedBadge } from "@/components/applied-badge";
+import { MatchBadge } from "@/components/match-badge";
+import { JobCard } from "@/components/job-card";
 
 type Params = Promise<{ id: string }>;
 
@@ -46,6 +50,7 @@ export default async function JobDetailPage({ params }: { params: Params }) {
   if (!job) notFound();
 
   const salary = formatSalary(job.salaryMin, job.salaryMax, job.currency);
+  const similar = await getSimilarJobs(job);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
@@ -68,9 +73,16 @@ export default async function JobDetailPage({ params }: { params: Params }) {
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight">{job.title}</h1>
               {job.featured && <Badge>Featured</Badge>}
+              <AppliedBadge jobId={job.id} />
+              <MatchBadge tags={job.tags} showLabel />
             </div>
             <p className="text-muted-foreground">{job.company}</p>
           </div>
+          <BookmarkButton
+            jobId={job.id}
+            title={job.title}
+            className="size-9 shrink-0 border"
+          />
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
@@ -152,6 +164,18 @@ export default async function JobDetailPage({ params }: { params: Params }) {
           company={job.company}
         />
       </div>
+
+      {/* Similar jobs */}
+      {similar.length > 0 && (
+        <section className="mt-10">
+          <h2 className="mb-3 text-lg font-semibold">Similar roles</h2>
+          <div className="grid gap-3">
+            {similar.map((s) => (
+              <JobCard key={s.id} job={s} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

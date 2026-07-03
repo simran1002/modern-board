@@ -128,6 +128,61 @@ separated) and creates the `Job`.
 
 ---
 
+## 9. Command palette (⌘K)
+
+Press **⌘K** (macOS) or **Ctrl+K** (Windows/Linux) anywhere in the app — or click the
+**Search…** button in the header — to open a command palette.
+
+- **Fuzzy search** across every job by title, company, and skills.
+- **Jump** straight to a job's detail page.
+- **Quick actions:** post a job, view saved jobs, toggle the theme.
+
+**How it works:** `CommandMenu` (`src/components/command-menu.tsx`) registers a global
+keydown listener, lazy-loads the job list from `/api/jobs` the first time it opens, and
+uses [`cmdk`](https://cmdk.paco.me) for filtering and keyboard navigation.
+
+## 10. Save / bookmark jobs
+
+Click the bookmark icon on any job card or detail page to save it.
+
+- Saved jobs **persist in the browser** (localStorage) — no account needed.
+- The home toolbar has a **Saved (N)** toggle that filters to just your saved jobs
+  (also reachable from the command palette, via `?saved=1`).
+
+**How it works:** a `PersonalizationProvider`
+(`src/components/personalization-provider.tsx`) holds saved/applied/skills state, backed
+by an SSR-safe `useLocalStorage` hook so there's never a hydration mismatch.
+
+## 11. Skill-match scoring
+
+Tell the board your skills once and it personalizes to you.
+
+- Add skills via **Set your skills** (or the suggestions) in the home toolbar.
+- Every job then shows a live **% match** badge based on how many of its skills you have.
+- Sort the whole board by **Best match** to surface the most relevant roles first.
+
+**How it works:** `computeMatch()` (`src/lib/match.ts`) scores tag overlap; `MatchBadge`
+renders the per-job score and `JobResults` re-sorts client-side when "Best match" is on.
+
+## 12. Applied tracking
+
+When you submit an application, the app remembers it.
+
+- The job shows an **Applied ✓** badge on cards and its detail page.
+- The apply button becomes a disabled **Applied** state so you can't apply twice.
+
+**How it works:** on a successful POST to `/api/applications`, `ApplyDialog` calls
+`markApplied(jobId)`; `AppliedBadge` and the apply button read that state.
+
+## 13. Similar roles
+
+Each job detail page lists up to three related openings.
+
+**How it works:** `getSimilarJobs()` (`src/lib/jobs.ts`) queries other jobs whose `tags`
+overlap (`hasSome`) the current job's tags, ordered with featured roles first.
+
+---
+
 ## Data model
 
 ```prisma

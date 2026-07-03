@@ -4,6 +4,9 @@ import type { Job } from "@prisma/client";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { BookmarkButton } from "@/components/bookmark-button";
+import { MatchBadge } from "@/components/match-badge";
+import { AppliedBadge } from "@/components/applied-badge";
 import {
   JOB_TYPE_LABELS,
   LEVEL_LABELS,
@@ -17,21 +20,28 @@ export function JobCard({ job }: { job: Job }) {
   return (
     <Link href={`/jobs/${job.id}`} className="group block">
       <Card className="relative overflow-hidden transition-all hover:border-primary/50 hover:shadow-md">
-        {job.featured && (
-          <span className="absolute right-0 top-0 flex items-center gap-1 rounded-bl-lg bg-primary px-2 py-1 text-xs font-medium text-primary-foreground">
-            <Star className="size-3 fill-current" /> Featured
-          </span>
-        )}
+        {/* Save button (top-right) */}
+        <div className="absolute right-2 top-2 z-10">
+          <BookmarkButton jobId={job.id} title={job.title} />
+        </div>
+
         <CardContent className="flex gap-4 p-5">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-muted text-2xl">
             {job.companyLogo ?? "🏢"}
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 pr-8">
               <h3 className="truncate text-base font-semibold group-hover:text-primary">
                 {job.title}
               </h3>
+              {job.featured && (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
+                  <Star className="size-3 fill-current" /> Featured
+                </span>
+              )}
+              <AppliedBadge jobId={job.id} />
+              <MatchBadge tags={job.tags} />
             </div>
             <p className="text-sm text-muted-foreground">{job.company}</p>
 
